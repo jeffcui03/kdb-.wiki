@@ -139,7 +139,7 @@ q)t1:wj1[w;`symbol`ordertime;t;(t;({count distinct x};`side))]
 ===============================================================================================
 Query Sample: use "xbar" to get mid quote per second for a given symbol
 =======================================================================================
-q)midQuoteBySec: update mid:(bestBid+bestOffer)%2 from select last bestBid, last bbQty, last bestOffer, last boQty by date , 0D00:00:01 xbar extime from market_data_table where ticker=MyTicker, extime within(0D09:30, 0D16:00)
+q)midQuoteBySecond: update mid:(bestBid+bestOffer)%2 from select last bestBid, last bbQty, last bestOffer, last boQty by date , 0D00:00:01 xbar extime from market_data_table where ticker=MyTicker, extime within(0D09:30, 0D16:00)
 
 
 
