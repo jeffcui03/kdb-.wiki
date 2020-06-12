@@ -152,4 +152,77 @@ Query Sample: in "q", the variable scope is current and does not get passed into
  
 
 
+============================================================================================================
+Query Sample: calculate PnL for a given symbol 
+============================================================================================================
+q) g:{trd: select from customers_order_tbl where date=x[`date], symbol=x[`ticker];
+      exe:select date, ticker, price, qty, side from trad where mtype=`Fill`PartialFill;
+      stats: select date, ticker, close:last price, pnl: sum(price*qty*dir), netqty:(qty*dir) from exec}
+q)pnlist: g each symbolList
+
+===========================================================================
+Query Sample: get orderbook snapshot every 10 second with [execTm - 3min, execTm + 3min] window
+Remember "til" has to be used with integers
+===========================================================================
+q)execTm:2019.02.28+09:50:01.185000t
+q)startTm:execTm - 00:03
+q)endTm:execTm + 00:03
+q)snapshotTmList:startTm+0D00:00:10*til 1+"j"$second$div[endTm-startTm;00:00:10]
+
+snapshotList:{[snapshotTm]
+  0N!("snapshotTm=", string(snapshotTm));
+  genOrderBookFunc(`ticker`snapshotTm;..)
+ }each snapshotTmList
+
+==# is used to multiple by 10
+q)10#`A
+`A`A`A`A`A`A`A`A`A`A
+
+#Each order book is 2*5(level)=10 rows, and these 10 rows have the same timestamp as they are one snapshot
+# 10#/:snapshotTmList  multiply each snapshotTm by 10
+q)execTbl: 0!([] time:raze 10#/:snapshotTmList!raze snapshotList
+q)execTbl: update raze each string venue, " "sv/:string each venueqty from execTbl
+
+
+===============================================================================
+Sample Query: Assign score to each level of book, assuming 5 levels
+==============================================================================
+scoreTbl: flip (`sym`numOrd`score`ptctSore`date)!(`symbol$();`long$();`date$())
+
+f2:{[sym;dt]
+  ordTmList:exec time from order where date=, symbol=...
+  ordPxList:exec prc from order where date=, symbol=..
+  obList:{[tm;sym] getOB[sym;tm; ..] }[;sym]each ordTmList;
+  idxList:bin'[reverse each obList@`price;ordPxList];
+  totalSocre:sum scoreD 1+idxList;
+  :(count regTimeList), totalScore
+ }
+
+f3:{[dt]
+  symList:exec symbol from symsByDate where date=dt;
+  dtDict:symList!f2\:[symList;dt];
+  dtTbl:flip `sym`numOrd`score!flip key[dtDict], 'value dtDict;
+  dtTbl:update pctScore:score*1.0%numOrd from dtTbl;
+  `scoreTbl upsert dtTbl
+ }
+
+show testDates:?[2;DtList]
+f3 each testDates
+
+
+================================================
+Query Sample: get the first order in the day
+=============================================
+q)date: exec date from order where symbol=`myTicker
+q)tt:{[d] exec orderId from order where date=d, entryTime=min time} each dates
+q)raze tt
+
+=========================================================================================================
+Query example: aj on order_time, 
+table1's order_time column is of type "t(time)"
+table2's order_time column is of type "n(timespan)"
+We have cast table1's "t" to "n" so that we can join
+=========================================================================================================
+q) update `timspan$order_time from table1
+
 
