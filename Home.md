@@ -225,4 +225,41 @@ We have cast table1's "t" to "n" so that we can join
 =========================================================================================================
 q) update `timspan$order_time from table1
 
+========================================================================================================
+Query sample: the difference of using ", " and "and" in the where clause
+"," - use filter conditions sequentially
+"and" - use filter conditions at the same time
+======================================================================================================
+q)u:{[] a:2 1 2;b:3 4 5}
+q)u
+a b
+---
+2 3
+1 4
+2 5
+q)select from us where a=2, next[b]=5
+a b
+---
+2 3
+q)select from us where a=a and next[b]=5
+a b
+---
+1 4
+
+-------------------------------------------------------------------------
+Query Sample:   What is `length error?  When concancate, always use "for each" /:, :\
+--------------------------------------------------------------------------
+for example, sym2 is a list of type symbol
+
+Concantenate with "C" for each symbol with the following query 
+q)update sym3:("C", string sym2) from t
+`length
+q)update sym3;("C", /:string sym2) from t
+
+------------------------------------------------------------------------------
+Query Sample: how to use match?
+match "~", when used with list, has to be ":\~" or "~\:"
+------------------------------------------------------------------------------
+
+
 
