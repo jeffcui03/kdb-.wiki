@@ -7,6 +7,7 @@ PyQ Document
 https://buildmedia.readthedocs.org/media/pdf/pyq/pyq-4.1.2/pyq.pdf
 
 $echo '"J"$first .z.l' | numactl --interleave=all --physcpubind=12 /opt/q/kdb-3.6/l64/q
+
 12
 
 with the string from echo piped in on std in
