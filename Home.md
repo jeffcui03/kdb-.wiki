@@ -6,6 +6,21 @@ PyQ Document
 
 https://buildmedia.readthedocs.org/media/pdf/pyq/pyq-4.1.2/pyq.pdf
 
+$echo '"J"$first .z.l' | numactl --interleave=all --physcpubind=12 /opt/q/kdb-3.6/l64/q
+12
+
+with the string from echo piped in on std in
+so, it's like typing "J"$first .z.l at the interpreter like
+q).z.l
+"12"
+"2035.01.01"
+"2021.07.03"
+,"1"
+,"0"
+,"0"
+,"0"
+
+
 Use of "xxd"
 Look at the last 12 charts of my-pyq.tar, as suspect that "tar" "insert" an 0xA(NL line feed, new line) at the end
 $tail -c 12 hal-pyq.tar | xxd
